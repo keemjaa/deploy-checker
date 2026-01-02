@@ -1,0 +1,61 @@
+# AWS リソース定義ファイル
+# このファイルを環境に合わせて編集してください
+
+lambdas:
+  # Lambda関数の定義
+  - name: my-java-lambda-function
+    git_repo: my-lambda-repo          # Git情報ファイル内のリポジトリ名
+    git_branch: main                   # 期待するブランチ
+    jar_path: target/my-lambda.jar     # JAR ファイルのパス
+    expected_env:                      # 期待する環境変数
+      STAGE: production
+      DB_HOST: mydb.example.com
+      LOG_LEVEL: INFO
+    expected_ssm_params:               # 期待するパラメータストアの値
+      /myapp/prod/db/password: "***"   # SecureStringの場合は実際の値をチェック
+
+  - name: another-lambda
+    git_repo: another-repo
+    git_branch: release
+    jar_path: build/libs/another.jar
+    expected_env:
+      ENVIRONMENT: prod
+
+ecs_services:
+  # ECSサービスの定義
+  - cluster: my-ecs-cluster
+    service: my-java-service
+    git_repo: my-service-repo
+    git_branch: main
+    jar_path: target/my-service.jar
+    
+    # ALB/ターゲットグループ設定
+    alb:
+      target_group_arn: arn:aws:elasticloadbalancing:ap-northeast-1:123456789012:targetgroup/my-tg/1234567890abcdef
+      port: 8080
+      health_check_path: /health
+    
+    # EFS設定
+    efs:
+      file_system_id: fs-12345678
+      mount_point: /mnt/data
+      access_point_id: fsap-12345678abcdef0   # オプション
+    
+    # 期待する環境変数
+    expected_env:
+      STAGE: production
+      JAVA_OPTS: "-Xmx512m -Xms256m"
+      SPRING_PROFILES_ACTIVE: prod
+    
+    # パラメータストア
+    expected_ssm_params:
+      /myapp/prod/api/key: "abc123"
+
+  - cluster: my-ecs-cluster
+    service: batch-service
+    git_repo: batch-repo
+    git_branch: main
+    jar_path: target/batch.jar
+    expected_env:
+      BATCH_MODE: "true"
+      MAX_THREADS: "10"

@@ -1,0 +1,40 @@
+# デプロイチェック設定ファイル
+# 各チェック項目の有効/無効を設定
+
+checks:
+  # リソース存在確認 - Lambda/ECSサービスが存在するか
+  resources: true
+  
+  # バージョン確認 - GitコミットとデプロイされたバージョンがU一致するか
+  version: true
+  
+  # ALB設定確認 - ポート番号、ヘルスチェック設定
+  alb: true
+  
+  # EFS設定確認 - マウントポイント、アクセスポイント
+  efs: true
+  
+  # パラメータストア確認 - SSM Parameter Storeの値
+  ssm: true
+  
+  # 環境変数確認 - Lambda/ECSの環境変数
+  env: true
+
+filters:
+  # Lambda関数のプレフィックスフィルタ (空=全てチェック)
+  # 例: "prod-" と指定すると、prod-で始まる関数のみチェック
+  lambda_prefix: ""
+  
+  # 対象ECSクラスタ (空=全てチェック)
+  # 例: ["production-cluster", "staging-cluster"]
+  ecs_clusters: []
+
+options:
+  # 最初のエラーで停止するか
+  fail_fast: false
+  
+  # 詳細出力
+  verbose: true
+  
+  # 出力形式: console, json, html
+  output_format: console
